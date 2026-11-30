@@ -1,0 +1,20 @@
+{
+  "name": "mapara-backend",
+  "version": "1.1.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/unit.test.js test/api.test.js test/smoke.test.js",
+    "test:unit": "node --test test/unit.test.js",
+    "test:integration": "node --test test/api.test.js",
+    "test:smoke": "node --test test/smoke.test.js",
+    "test:junit": "mkdir -p resultats && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=resultats/junit.xml test/unit.test.js test/api.test.js test/smoke.test.js",
+    "test:unit:junit": "mkdir -p resultats && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=resultats/junit.xml test/unit.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.5",
+    "prom-client": "15.1.3"
+  }
+}

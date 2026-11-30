@@ -1,0 +1,38 @@
+groups:
+  - name: mapara
+    rules:
+      - alert: ServiceInjoignable
+        expr: up{job="mapara-backend"} == 0
+        for: 15s
+        labels:
+          severite: critical
+        annotations:
+          summary: "Prometheus ne joint plus le backend MaPara"
+          description: "La cible backend:3000 est DOWN depuis 15 s."
+
+      - alert: BaseDeDonneesInjoignable
+        expr: mapara_database_up == 0
+        for: 15s
+        labels:
+          severite: critical
+        annotations:
+          summary: "Le backend ne joint plus PostgreSQL"
+          description: "mapara_database_up vaut 0 depuis 15 s."
+
+      - alert: TauxErreurs5xxEleve
+        expr: (sum(rate(http_requests_total{status=~"5.."}[1m])) or vector(0)) / sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severite: warning
+        annotations:
+          summary: "Plus de 5 % de reponses HTTP 5xx"
+          description: "Le taux d'erreurs serveur depasse 5 % depuis 30 s."
+
+      - alert: LatenceP95Elevee
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m]))) > 0.5
+        for: 1m
+        labels:
+          severite: warning
+        annotations:
+          summary: "Latence p95 superieure a 500 ms"
+          description: "95 % des requetes sont plus lentes que 0,5 s depuis 1 minute."

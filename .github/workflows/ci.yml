@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests backend (unitaire, integration, fumee)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tp1user
+          POSTGRES_PASSWORD: tp1pass
+          POSTGRES_DB: tp1db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tp1user -d tp1db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: tp1user
+      DB_PASSWORD: tp1pass
+      DB_NAME: tp1db
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer les dependances
+        run: npm install
+
+      - name: Tests unitaires
+        run: npm run test:unit
+
+      - name: Tests d integration (CRUD sur PostgreSQL)
+        run: npm run test:integration
+
+      - name: Tests de fumee
+        run: npm run test:smoke
+
+      - name: Produire le rapport JUnit
+        run: npm run test:junit
+
+      - name: Publier le rapport JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-junit
+          path: backend/resultats/junit.xml
+
+  docker:
+    name: Build Docker et test de la pile complete
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Construire les images
+        run: docker compose build
+
+      - name: Demarrer la pile (docker compose up -d)
+        run: docker compose up -d
+
+      - name: Verifier application et supervision
+        run: bash scripts/verifier-stack.sh
+
+      - name: Journaux en cas d echec
+        if: failure()
+        run: docker compose logs --tail=80
+
+      - name: Arreter la pile
+        if: always()
+        run: docker compose down -v
