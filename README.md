@@ -96,3 +96,6 @@ Créer une Pull Request sur GitHub, faire relire par l'autre membre, puis merger
 
 ## Dépôt public et livrables
 Repository GitHub à créer en **Public**. Ajouter le binôme comme collaborateur, partager le lien du dépôt et joindre la présentation PowerPoint (20 slides maximum). Ne pas versionner les secrets réels : garder `.env` local et committer uniquement `.env.example`.
+## Amélioration
+
+Projet MaPara développé avec Docker, Node.js, PostgreSQL et GitHub Actions.
